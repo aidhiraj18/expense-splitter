@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { User } from '../types';
+import { User, AppRole } from '../types';
 
 interface UserManagementProps {
     users: User[];
     onAddUser: (name: string) => void;
     onRemoveUser: (id: string) => void;
     errorMessage: string | null;
+    role: AppRole;
 }
 
-function UserManagement({ users, onAddUser, onRemoveUser, errorMessage }: UserManagementProps) {
+function UserManagement({ users, onAddUser, onRemoveUser, errorMessage, role }: UserManagementProps) {
     const [newName, setNewName] = useState('');
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -23,20 +24,23 @@ function UserManagement({ users, onAddUser, onRemoveUser, errorMessage }: UserMa
         <div className="glass-panel user-management-panel">
             <h3 className="text-xl mb-4">Users</h3>
 
-            <form onSubmit={handleSubmit} className="user-add-form">
-                <input
-                    value={newName}
-                    onChange={(e) => setNewName(e.target.value)}
-                    placeholder="Enter name"
-                    className="form-input"
-                />
-                <button type="submit" className="btn btn-secondary" disabled={!newName.trim()}>
-                    Add
-                </button>
-            </form>
+            {role === 'admin' && (
+                <form onSubmit={handleSubmit} className="user-add-form">
+                    <input
+                        type="text"
+                        value={newName}
+                        onChange={(e) => setNewName(e.target.value)}
+                        placeholder="Add person..."
+                        className="form-input"
+                    />
+                    <button type="submit" className="btn btn-secondary">
+                        Add
+                    </button>
+                </form>
+            )}
 
             {errorMessage && (
-                <div className="user-error-message fade-in">
+                <div style={{ color: 'var(--accent-rose)', fontSize: '0.85rem', marginBottom: '1rem', padding: '0.5rem', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '6px' }}>
                     {errorMessage}
                 </div>
             )}
@@ -47,14 +51,16 @@ function UserManagement({ users, onAddUser, onRemoveUser, errorMessage }: UserMa
                 ) : (
                     users.map(user => (
                         <div key={user.id} className="user-item">
-                            <span className="user-name">{user.name}</span>
+                        <span className="user-name">{user.name}</span>
+                        {role === 'admin' && (
                             <button
                                 onClick={() => onRemoveUser(user.id)}
                                 className="btn user-remove-btn"
-                                title="Remove User"
+                                title="Remove user"
                             >
-                                ×
+                                ✕
                             </button>
+                        )}
                         </div>
                     ))
                 )}

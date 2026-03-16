@@ -41,6 +41,7 @@
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
   --radius-xl: 1.25rem;
+  --radius-full: 9999px;
 
   --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -222,6 +223,19 @@ body.light::before {
   color: white;
   box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
 }
+.btn-success:hover { box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4); }
+
+.btn-save-exit {
+  background: rgba(99, 102, 241, 0.12);
+  border: 1px solid var(--accent-indigo);
+  color: var(--text-primary);
+}
+
+.btn-save-exit:hover {
+  background: rgba(99, 102, 241, 0.2);
+  border-color: var(--accent-violet);
+  box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
+}
 
 /* ── Inputs ─── */
 .form-input {
@@ -358,9 +372,24 @@ select.form-input {
 
 .dashboard-topbar {
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
   margin-bottom: 2rem;
+}
+
+.dashboard-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.logout-btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  justify-content: center;
 }
 
 .dashboard-brand {
@@ -599,13 +628,49 @@ select.form-input {
 @media (max-width: 768px) {
   .app-container { padding: 1rem; }
 
-  .dashboard-topbar {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
+  .theme-toggle {
+    top: auto;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    box-shadow: var(--shadow-elevated);
   }
 
-  .btn-create-sheet { width: 100%; text-align: center; }
+  .dashboard-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .dashboard-brand {
+    order: 1;
+  }
+
+  .logout-btn {
+    order: 2;
+  }
+
+  .dashboard-actions {
+    display: contents;
+  }
+
+  .btn-create-sheet { 
+    order: 3;
+    width: 100%; 
+    text-align: center; 
+  }
+
+  .expense-sheet-container {
+    height: auto;
+    overflow: visible;
+  }
+
+  .expense-sheet-col {
+    height: auto;
+    overflow: visible;
+    padding-right: 0;
+  }
 
   .sheet-grid {
     grid-template-columns: 1fr;
@@ -720,27 +785,39 @@ select.form-input {
   border: 1px solid rgba(244, 63, 94, 0.2);
 }
 
+.user-add-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
 .user-list {
   flex: 1;
   overflow-y: auto;
   display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.5rem;
 }
 
 .user-item {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  background: var(--bg-primary);
-  padding: 0.6rem 0.875rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-subtle);
-  transition: border-color var(--transition);
+  gap: 0.5rem;
+  background: rgba(99, 102, 241, 0.08); /* indigo tint to pop out */
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm); /* standard button radius */
+  padding: 0.35rem 0.4rem 0.35rem 0.875rem;
+  transition: all var(--transition);
+  box-shadow: var(--shadow-sm);
 }
 
 .user-item:hover {
-  border-color: var(--border-default);
+  border-color: var(--border-hover);
+  background: rgba(99, 102, 241, 0.15);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 
 .user-name {
@@ -870,6 +947,25 @@ select.form-input {
   font-weight: 700;
   margin-bottom: 1.5rem;
   letter-spacing: -0.01em;
+}
+
+.expense-sheet-container {
+  height: calc(100vh - 200px);
+  overflow: hidden;
+}
+
+.expense-sheet-col {
+  height: 100%;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .expense-sheet-container,
+  .expense-sheet-col {
+    height: auto;
+    overflow: visible;
+  }
 }
 
 /* ── Settlement Report ─── */

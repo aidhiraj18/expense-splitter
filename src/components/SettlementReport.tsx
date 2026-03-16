@@ -51,11 +51,11 @@ function SettlementReport({ sheet, users, expenses, onReset }: SettlementReportP
 
     const getUserName = (id: string) => users.find(u => u.id === id)?.name || 'Unknown';
 
-    // Helper to get expenses where a user actually paid or was involved (their share)
-    const getUserExpenses = (userName: string) => {
+    // Helper to get expenses where a user actually paid out of pocket
+    const getPaidExpenses = (userName: string) => {
         const user = users.find(u => u.name === userName);
         if (!user) return [];
-        return expenses.filter(e => e.payerId === user.id || e.involvedUserIds.includes(user.id));
+        return expenses.filter(e => e.payerId === user.id);
     };
 
     return (
@@ -168,17 +168,16 @@ function SettlementReport({ sheet, users, expenses, onReset }: SettlementReportP
                 {activeTab === 'spending' && (
                     <div className="fade-in flex-col gap-3">
                         {spending.sort((a, b) => b.amount - a.amount).map((s, index) => {
-                            const percentage = totalSpent > 0 ? (s.amount / totalSpent) * 100 : 0;
                             const barWidth = maxSpend > 0 ? (s.amount / maxSpend) * 100 : 0;
                             const isExpanded = expandedUser === s.name;
-                            const userExpenses = getUserExpenses(s.name);
+                            const paidExpenses = getPaidExpenses(s.name);
 
                             return (
                                 <div key={index} 
                                      className="spending-card fade-in" 
-                                     style={{ cursor: userExpenses.length > 0 ? 'pointer' : 'default' }}
+                                     style={{ cursor: paidExpenses.length > 0 ? 'pointer' : 'default' }}
                                      onClick={() => {
-                                         if (userExpenses.length > 0) {
+                                         if (paidExpenses.length > 0) {
                                              setExpandedUser(isExpanded ? null : s.name);
                                          }
                                      }}
@@ -188,7 +187,7 @@ function SettlementReport({ sheet, users, expenses, onReset }: SettlementReportP
                                             <Avatar name={s.name} size={32} />
                                             <span className="spending-card-name" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem'}}>
                                                 {s.name}
-                                                {userExpenses.length > 0 && (
+                                                {paidExpenses.length > 0 && (
                                                     <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                                                         {isExpanded ? '▲' : '▼'}
                                                     </span>
@@ -197,7 +196,6 @@ function SettlementReport({ sheet, users, expenses, onReset }: SettlementReportP
                                         </div>
                                         <div className="spending-card-values">
                                             <span className="spending-card-amount">₹{s.amount.toFixed(2)}</span>
-                                            <span className="spending-card-pct">{percentage.toFixed(0)}%</span>
                                         </div>
                                     </div>
                                     <div className="spending-bar-track">
@@ -208,29 +206,19 @@ function SettlementReport({ sheet, users, expenses, onReset }: SettlementReportP
                                     </div>
 
                                     {/* Expanded User Expenses */}
-                                    {isExpanded && userExpenses.length > 0 && (
+                                    {isExpanded && paidExpenses.length > 0 && (
                                         <div className="mt-4 pt-3 fade-in" style={{ borderTop: '1px solid var(--border-subtle)' }}>
-                                            <p className="text-xs text-muted mb-2 text-uppercase" style={{ letterSpacing: '0.05em', fontWeight: 600 }}>Involved Expenses</p>
+                                            <p className="text-xs text-muted mb-2 text-uppercase" style={{ letterSpacing: '0.05em', fontWeight: 600 }}>Expenses Paid by {s.name}</p>
                                             <div className="flex-col gap-2">
-                                                {userExpenses.map(exp => {
-                                                    const isPayer = getUserName(exp.payerId) === s.name;
-                                                    const splitCount = exp.involvedUserIds.length;
-                                                    const share = exp.amount / splitCount;
+                                                {[...paidExpenses].reverse().sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map(exp => {
                                                     return (
                                                         <div key={exp.id} className="flex-between text-sm" style={{ padding: '0.5rem', background: 'rgba(0,0,0,0.1)', borderRadius: 'var(--radius-md)' }}>
                                                             <div>
                                                                 <div style={{ fontWeight: 500 }}>{exp.description || 'Expense'}</div>
-                                                                <div className="text-xs text-muted mt-1">
-                                                                    {isPayer ? 'Paid full amount' : 'Split share'}
-                                                                </div>
+                                                                <div className="text-xs text-muted mt-1">Paid full amount</div>
                                                             </div>
                                                             <div style={{ textAlign: 'right' }}>
                                                                 <div style={{ fontWeight: 600 }}>₹{exp.amount}</div>
-                                                                {!isPayer && (
-                                                                    <div className="text-xs text-muted mt-1" style={{ color: 'var(--accent-rose)' }}>
-                                                                        Owes ₹{share.toFixed(2)}
-                                                                    </div>
-                                                                )}
                                                             </div>
                                                         </div>
                                                     );
@@ -253,7 +241,7 @@ function SettlementReport({ sheet, users, expenses, onReset }: SettlementReportP
                             </div>
                         ) : (
                             <div className="flex-col gap-3">
-                                {[...expenses].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map(expense => (
+                                {[...expenses].reverse().sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map(expense => (
                                     <div key={expense.id} className="expense-card fade-in">
                                         <div className="flex-between mb-2">
                                             <div>

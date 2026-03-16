@@ -1,3 +1,5 @@
+export type AppRole = 'admin' | 'contributor';
+
 export interface User {
     id: string;
     name: string;

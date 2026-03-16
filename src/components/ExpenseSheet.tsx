@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Sheet, User, Expense } from '../types';
+import { Sheet, User, Expense, AppRole } from '../types';
 import UserManagement from './UserManagement';
 import ExpenseForm from './ExpenseForm';
 import ExpenseList from './ExpenseList';
@@ -16,6 +16,7 @@ interface ExpenseSheetProps {
     onCloseSheet: () => void;
     onSaveAndExit: () => void;
     userError: string | null;
+    role: AppRole;
 }
 
 function ExpenseSheet({
@@ -23,7 +24,7 @@ function ExpenseSheet({
     onAddUser, onRemoveUser,
     onAddExpense, onEditExpense, onRemoveExpense,
     onCloseSheet, onSaveAndExit,
-    userError
+    userError, role
 }: ExpenseSheetProps) {
     const [showAddExpense, setShowAddExpense] = useState(false);
     const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
@@ -47,18 +48,20 @@ function ExpenseSheet({
             <div className="sheet-header">
                 <h1 className="gradient-text">{sheet.title}</h1>
                 <div className="sheet-header-actions">
-                    <button onClick={onSaveAndExit} className="btn btn-secondary">
+                    <button onClick={onSaveAndExit} className="btn btn-save-exit">
                         Save & Exit
                     </button>
-                    <button onClick={onCloseSheet} className="btn btn-danger">
-                        Settle Up
-                    </button>
+                    {role === 'admin' && (
+                        <button onClick={onCloseSheet} className="btn btn-danger">
+                            Settle Up
+                        </button>
+                    )}
                 </div>
             </div>
 
             {/* Grid */}
-            <div className="grid-layout" style={{ height: 'calc(100vh - 200px)', overflow: 'hidden' }}>
-                <div className="flex-col gap-4" style={{ height: '100%', overflow: 'auto' }}>
+            <div className="grid-layout expense-sheet-container">
+                <div className="flex-col gap-4 expense-sheet-col">
                     {/* Actions */}
                     <div className="glass-panel text-center">
                         <button
@@ -75,15 +78,16 @@ function ExpenseSheet({
                     </div>
 
                     {/* Users */}
-                    <UserManagement users={users} onAddUser={onAddUser} onRemoveUser={onRemoveUser} errorMessage={userError} />
+                    <UserManagement users={users} onAddUser={onAddUser} onRemoveUser={onRemoveUser} errorMessage={userError} role={role} />
                 </div>
 
-                <div className="flex-col gap-4" style={{ height: '100%', overflow: 'hidden' }}>
+                <div className="flex-col gap-4 expense-sheet-col">
                     <ExpenseList
                         expenses={expenses}
                         users={users}
                         onRemoveExpense={onRemoveExpense}
-                        onEditExpense={(expense) => setEditingExpense(expense)}
+                        onEditExpense={setEditingExpense}
+                        role={role}
                     />
                 </div>
             </div>

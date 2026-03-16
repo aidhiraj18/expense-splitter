@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Expense, User } from '../types';
+import { Expense, User, AppRole } from '../types';
 import ConfirmDialog from './ConfirmDialog';
 
 interface ExpenseListProps {
@@ -7,9 +7,10 @@ interface ExpenseListProps {
     users: User[];
     onRemoveExpense: (id: string) => void;
     onEditExpense: (expense: Expense) => void;
+    role: AppRole;
 }
 
-function ExpenseList({ expenses, users, onRemoveExpense, onEditExpense }: ExpenseListProps) {
+function ExpenseList({ expenses, users, onRemoveExpense, onEditExpense, role }: ExpenseListProps) {
     const getUserName = (id: string) => users.find(u => u.id === id)?.name || 'Unknown';
     const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
@@ -27,7 +28,7 @@ function ExpenseList({ expenses, users, onRemoveExpense, onEditExpense }: Expens
                 </div>
             ) : (
                 <div className="flex-col gap-3" style={{ flex: 1, overflowY: 'auto', paddingRight: '0.25rem' }}>
-                    {[...expenses].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map(expense => (
+                    {[...expenses].reverse().sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map(expense => (
                         <div key={expense.id} className="expense-card fade-in">
                             <div className="flex-between mb-2">
                                 <div>
@@ -50,14 +51,12 @@ function ExpenseList({ expenses, users, onRemoveExpense, onEditExpense }: Expens
                                 </span>
                             </div>
 
+                        {role === 'admin' && (
                             <div className="expense-actions">
-                                <button onClick={() => onEditExpense(expense)} className="btn expense-btn expense-btn-edit">
-                                    Edit
-                                </button>
-                                <button onClick={() => setPendingDeleteId(expense.id)} className="btn expense-btn expense-btn-delete">
-                                    Delete
-                                </button>
+                                <button onClick={() => onEditExpense(expense)} className="btn btn-ghost" title="Edit">✏️</button>
+                                <button onClick={() => setPendingDeleteId(expense.id)} className="btn btn-ghost" title="Delete">🗑️</button>
                             </div>
+                        )}
                         </div>
                     ))}
                 </div>

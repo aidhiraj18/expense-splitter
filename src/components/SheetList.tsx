@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SavedSheet } from '../types';
+import { SavedSheet, AppRole } from '../types';
 import ConfirmDialog from './ConfirmDialog';
 
 interface SheetListProps {
@@ -7,6 +7,8 @@ interface SheetListProps {
     onOpenSheet: (id: string) => void;
     onDeleteSheet: (id: string) => void;
     onNewSheet: () => void;
+    role: AppRole;
+    onLogout: () => void;
 }
 
 /* Consistent color per name */
@@ -21,7 +23,7 @@ function nameToColor(name: string): string {
     return colors[Math.abs(hash) % colors.length];
 }
 
-function SheetList({ sheets, onOpenSheet, onDeleteSheet, onNewSheet }: SheetListProps) {
+function SheetList({ sheets, onOpenSheet, onDeleteSheet, onNewSheet, role, onLogout }: SheetListProps) {
     const [activeTab, setActiveTab] = useState<'active' | 'closed'>('active');
     const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
@@ -46,9 +48,16 @@ function SheetList({ sheets, onOpenSheet, onDeleteSheet, onNewSheet }: SheetList
                     <span className="brand-icon">💸</span>
                     <h1 className="brand-name gradient-text">SplitWise</h1>
                 </div>
-                <button onClick={onNewSheet} className="btn btn-create-sheet">
-                    Create New Sheet
-                </button>
+                <div className="dashboard-actions">
+                    {role === 'admin' && (
+                        <button onClick={onNewSheet} className="btn btn-create-sheet">
+                            Create New Sheet
+                        </button>
+                    )}
+                    <button onClick={onLogout} className="btn btn-secondary logout-btn">
+                        Logout ({role === 'admin' ? 'A' : 'G'})
+                    </button>
+                </div>
             </div>
 
             {/* Tabs */}
@@ -74,7 +83,7 @@ function SheetList({ sheets, onOpenSheet, onDeleteSheet, onNewSheet }: SheetList
                         {activeTab === 'active' ? '📋' : '📁'}
                     </div>
                     <p>{activeTab === 'active' ? 'No active sheets yet' : 'No settled sheets yet'}</p>
-                    {activeTab === 'active' && (
+                    {activeTab === 'active' && role === 'admin' && (
                         <button onClick={onNewSheet} className="btn btn-primary mt-4">
                             + Create your first sheet
                         </button>
@@ -130,13 +139,15 @@ function SheetList({ sheets, onOpenSheet, onDeleteSheet, onNewSheet }: SheetList
                                             )}
                                         </div>
                                     </div>
-                                    <button
-                                        className="btn btn-ghost sheet-delete-btn"
-                                        onClick={(e) => { e.stopPropagation(); setPendingDeleteId(sheet.id); }}
-                                        title="Delete sheet"
-                                    >
-                                        🗑
-                                    </button>
+                                    {role === 'admin' && (
+                                        <button
+                                            className="btn btn-ghost sheet-delete-btn"
+                                            onClick={(e) => { e.stopPropagation(); setPendingDeleteId(sheet.id); }}
+                                            title="Delete sheet"
+                                        >
+                                            🗑
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         ))}

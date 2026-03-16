@@ -3,7 +3,8 @@ import ExpenseSheet from './components/ExpenseSheet';
 import SettlementReport from './components/SettlementReport';
 import SheetList from './components/SheetList';
 import ConfirmDialog from './components/ConfirmDialog';
-import { Sheet, User, Expense, SavedSheet } from './types';
+import LoginScreen from './components/LoginScreen';
+import { Sheet, User, Expense, SavedSheet, AppRole } from './types';
 import * as api from './lib/api';
 
 function App() {
@@ -18,6 +19,21 @@ function App() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [confirmAction, setConfirmAction] = useState<{ message: string; action: () => void } | null>(null);
   const [userError, setUserError] = useState<string | null>(null);
+
+  // Authentication State
+  const [role, setRole] = useState<AppRole | null>(() => localStorage.getItem('appRole') as AppRole || null);
+
+  const handleLogin = (newRole: AppRole) => {
+    localStorage.setItem('appRole', newRole);
+    setRole(newRole);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('appRole');
+    setRole(null);
+    setCurrentSheetId(null);
+    setSheet(null);
+  };
 
   // Load all sheets on mount
   const refreshSheets = useCallback(async () => {
@@ -69,18 +85,6 @@ function App() {
       setUsers(savedSheet.users);
       setExpenses(savedSheet.expenses);
     }
-  };
-
-  // Save and exit
-  const saveAndExit = async () => {
-    if (currentSheetId && currentSheetId !== 'new') {
-      await api.touchSheet(currentSheetId);
-    }
-    setCurrentSheetId(null);
-    setSheet(null);
-    setUsers([]);
-    setExpenses([]);
-    await refreshSheets();
   };
 
   // Close sheet (settle up)
@@ -195,6 +199,18 @@ function App() {
     }
   };
 
+  // Return to dashboard (save and exit)
+  const returnToDashboard = async () => {
+    if (currentSheetId && currentSheetId !== 'new') {
+      await api.touchSheet(currentSheetId);
+    }
+    setCurrentSheetId(null);
+    setSheet(null);
+    setUsers([]);
+    setExpenses([]);
+    await refreshSheets();
+  };
+
   // Theme management
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
 
@@ -217,6 +233,17 @@ function App() {
     );
   }
 
+  if (!role) {
+    return (
+      <>
+        <button onClick={toggleTheme} className="theme-toggle" title="Toggle Theme">
+          {theme === 'dark' ? '☀️' : '🌙'}
+        </button>
+        <LoginScreen onLogin={handleLogin} />
+      </>
+    );
+  }
+
   return (
     <div className="app-container">
       <button onClick={toggleTheme} className="theme-toggle" title="Toggle Theme">
@@ -230,6 +257,8 @@ function App() {
           onOpenSheet={loadSheet}
           onDeleteSheet={deleteSheet}
           onNewSheet={createNewSheet}
+          role={role!}
+          onLogout={handleLogout}
         />
       ) : !sheet ? (
         // New sheet form
@@ -279,8 +308,9 @@ function App() {
           onEditExpense={editExpense}
           onRemoveExpense={removeExpense}
           onCloseSheet={closeSheet}
-          onSaveAndExit={saveAndExit}
+          onSaveAndExit={returnToDashboard}
           userError={userError}
+          role={role!}
         />
       ) : (
         // Settlement report
